@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bangladesh Time and Time Converter</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700&family=Outfit:wght@300;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f7f9fb;--box:#fff;--ink:#17233a;--soft:#66728a;--line:#e3e8ef;--bd:#00664b;--bdt:#e8f4ef;--ot:#2b4c9b;--ott:#edf1fb}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:500 16px/1.6 Manrope,system-ui,sans-serif}
+main{max-width:1080px;margin:auto;padding:40px 20px 80px}
+header{text-align:center;margin-bottom:40px}
+h1{font:500 clamp(30px,5vw,46px)/1.2 Outfit,sans-serif}
+h2{font:500 26px Outfit,sans-serif;margin-bottom:18px}
+p,small{color:var(--soft)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+header .row{justify-content:center;margin-top:22px}
+button,input,select{font:inherit;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:99px;padding:10px 20px;max-width:100%}
+button{cursor:pointer}
+button:hover{border-color:var(--ink)}
+button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+:focus-visible{outline:3px solid #8aa4e0;outline-offset:2px}
+input[type=number]{width:105px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:24px}
+.box{background:var(--box);border:1px solid var(--line);border-radius:36px;padding:32px;min-width:0}
+.clock{text-align:center}
+.clock select,.name{height:46px;font-weight:700}
+.name{display:inline-block;line-height:46px;color:var(--bd)}
+.time{font:300 clamp(48px,8vw,82px)/1.2 Outfit,sans-serif;font-variant-numeric:tabular-nums;margin:20px 0 4px;white-space:nowrap}
+.time i{font-style:normal;font-size:.3em;margin-left:8px}
+.pill{display:inline-block;border-radius:99px;padding:6px 20px;margin:14px 0;background:var(--ott);color:var(--ot);font-weight:700}
+.bd .pill{background:var(--bdt);color:var(--bd)}
+.bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin:6px 0}
+.bar b{display:block;height:100%;background:var(--ot)}
+.bd .bar b{background:var(--bd)}
+#diff{text-align:center;margin:20px 0 36px;font-size:18px}
+section{margin-top:24px}
+.out{margin-top:20px;background:var(--bg);border-radius:28px;padding:18px 24px;white-space:pre-line;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1 id="hello">Hello</h1>
+  <p id="sub">Live time in Bangladesh and around the world</p>
+  <div class="row">
+    <button id="h12">12-hour</button><button id="h24">24-hour</button>
+    <button id="sec">Seconds</button><button id="copy">Copy time</button><button id="full">Full screen</button>
+  </div>
+</header>
+
+<div class="two">
+  <div class="box clock" id="L"><select id="zone" aria-label="Choose time zone"></select><div class="time"></div><p></p><span class="pill"></span><div class="bar"><b></b></div><small></small></div>
+  <div class="box clock bd" id="R"><span class="name">Bangladesh (Dhaka)</span><div class="time"></div><p></p><span class="pill"></span><div class="bar"><b></b></div><small></small></div>
+</div>
+<p id="diff"></p>
+
+<div class="two">
+  <div class="box">
+    <h2>Convert a time</h2>
+    <div class="row"><input type="datetime-local" id="cv"><select id="from"><option value="bd">is Bangladesh time</option><option value="ot">is the other city’s time</option></select></div>
+    <div class="out" id="cvOut"></div>
+  </div>
+  <div class="box">
+    <h2>Time later or earlier</h2>
+    <div class="row"><small>Start (Bangladesh time)</small><input type="datetime-local" id="st"><button id="now">Use now</button></div>
+    <div class="row" style="margin-top:10px"><input type="number" id="d" placeholder="Days"><input type="number" id="h" placeholder="Hours"><input type="number" id="m" placeholder="Minutes"></div>
+    <div class="row" style="margin-top:10px" id="quick"><button data-v="0,1">1 hour</button><button data-v="0,8">8 hours</button><button data-v="1,0">Tomorrow</button><button data-v="7,0">1 week</button></div>
+    <p><small>Use a minus number to go back in time.</small></p>
+    <div class="out" id="addOut"></div>
+  </div>
+  <div class="box">
+    <h2>Countdown</h2>
+    <div class="row"><input id="ev" placeholder="Event name, e.g. Exam"><input type="datetime-local" id="tg" aria-label="Event time in Bangladesh"></div>
+    <div class="out" id="cdOut"></div>
+  </div>
+  <div class="box">
+    <h2>Days between dates</h2>
+    <div class="row"><input type="date" id="a" aria-label="First date"><input type="date" id="b" aria-label="Second date"></div>
+    <div class="out" id="btOut"></div>
+  </div>
+</div>
+
+<h2 style="text-align:center;margin:48px 0 20px">Time conversions</h2>
+<div class="two">
+  <div class="box"><h2>Time units</h2>
+    <div class="row"><input type="number" id="uv" value="1" aria-label="Amount"><select id="uf" aria-label="Unit"></select></div><div class="out" id="uOut"></div></div>
+  <div class="box"><h2>12-hour and 24-hour</h2>
+    <div class="row"><input type="time" id="tm" value="18:30" aria-label="Time"></div><div class="out" id="tmOut"></div></div>
+  <div class="box"><h2>Hours and decimal hours</h2>
+    <div class="row"><input type="number" id="dh" value="2.75" step="0.01" aria-label="Decimal hours"><small>decimal hours</small></div><div class="out" id="dhOut"></div></div>
+  <div class="box"><h2>Duration between two times</h2>
+    <div class="row"><input type="time" id="t1" value="09:00" aria-label="Start time"><small>to</small><input type="time" id="t2" value="17:30" aria-label="End time"></div><div class="out" id="duOut"></div></div>
+  <div class="box"><h2>Unix timestamp</h2>
+    <div class="row"><input type="number" id="ux" aria-label="Timestamp in seconds or milliseconds"><small>to date</small></div><div class="out" id="uxOut"></div>
+    <div class="row" style="margin-top:16px"><input type="datetime-local" id="dt" aria-label="Bangladesh date and time"><small>to timestamp</small></div><div class="out" id="dtOut"></div></div>
+  <div class="box"><h2>Age calculator</h2>
+    <div class="row"><input type="date" id="dob" aria-label="Date of birth"><small>date of birth</small></div><div class="out" id="ageOut"></div></div>
+</div>
+</main>
+
+<script>
+const $=id=>document.getElementById(id), BD='Asia/Dhaka';
+const load=(k,v)=>{try{return localStorage.getItem(k)||v}catch(e){return v}};
+const save=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+let is12=load('f','12')==='12', secs=load('s','1')==='1', zone=load('z','America/New_York');
+
+const zones=Intl.supportedValuesOf?Intl.supportedValuesOf('timeZone'):['Europe/London','Asia/Tokyo','Asia/Dubai'];
+[...new Set(['America/New_York',zone,...zones])].forEach(z=>$('zone').add(new Option(z.replace(/_/g,' '),z)));
+$('zone').value=zone;
+const city=()=>zone.split('/').pop().replace(/_/g,' ');
+
+const fmt=(t,z,o)=>new Intl.DateTimeFormat('en-US',{timeZone:z,...o}).format(t);
+const clock=(t,z,s)=>fmt(t,z,{hour:'2-digit',minute:'2-digit',second:s?'2-digit':undefined,hourCycle:is12?'h12':'h23'});
+const full=(t,z)=>fmt(t,z,{weekday:'long',day:'numeric',month:'long',year:'numeric'})+', '+clock(t,z);
+function parts(t,z){
+  const p={};
+  new Intl.DateTimeFormat('en-US',{timeZone:z,year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',second:'numeric',hourCycle:'h23'})
+  .formatToParts(t).forEach(x=>p[x.type]=+x.value);
+  return p;
+}
+const offset=(t,z)=>{const p=parts(t,z);return Math.round((Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute,p.second)-t)/60000)};
+// wall-clock text in zone z -> real moment
+const toTime=(v,z)=>{const u=Date.parse(v+'Z');let t=u-offset(u,z)*60000;return u-offset(t,z)*60000};
+const toInput=(t,z)=>new Date(t+offset(t,z)*60000).toISOString().slice(0,16);
+const period=h=>h<4?'Late night':h<6?'Dawn':h<12?'Morning':h<13?'Noon':h<17?'Afternoon':h<20?'Evening':'Night';
+const span=ms=>{let s=Math.floor(Math.abs(ms)/1000);return `${Math.floor(s/86400)} days, ${Math.floor(s/3600)%24} hours, ${Math.floor(s/60)%60} minutes, ${s%60} seconds`};
+const both=t=>`Bangladesh: ${full(t,BD)}\n${city()}: ${full(t,zone)}`;
+
+function card(id,z,t){
+  const c=$(id),p=parts(t,z),o=offset(t,z),pct=(p.hour*60+p.minute)/14.4;
+  const [time,ap]=clock(t,z,secs).split(/\s/);
+  c.querySelector('.time').innerHTML=time+(ap?`<i>${ap}</i>`:'');
+  c.querySelector('p').textContent=fmt(t,z,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  c.querySelector('.pill').textContent=period(p.hour);
+  c.querySelector('.bar b').style.width=pct+'%';
+  const a=Math.abs(o);
+  c.querySelector('small').textContent=`${Math.floor(pct)}% of the day passed, UTC${o<0?'−':'+'}${Math.floor(a/60)}:${String(a%60).padStart(2,'0')}`;
+}
+function tick(){
+  const t=Date.now(),h=parts(t,BD).hour;
+  card('L',zone,t);card('R',BD,t);
+  $('hello').textContent='Good '+(h>=5&&h<12?'morning':h>=12&&h<17?'afternoon':h>=17&&h<21?'evening':'night')+', Bangladesh';
+  const g=offset(t,BD)-offset(t,zone),a=Math.abs(g);
+  $('diff').textContent=g?`Bangladesh is ${Math.floor(a/60)} hours${a%60?' '+a%60+' minutes':''} ${g>0?'ahead of':'behind'} ${city()}`:`Bangladesh and ${city()} have the same time`;
+  if($('tg').value){const x=toTime($('tg').value,BD),n=$('ev').value||'Your event';
+    $('cdOut').textContent=`${n} ${x>t?'starts in':'was'} ${span(x-t)}${x>t?'':' ago'}\n${both(x)}`;
+  }else $('cdOut').textContent='Pick a date and time (Bangladesh) to start counting.';
+}
+function calc(){
+  const v=$('cv').value;
+  $('cvOut').textContent=v?both(toTime(v,$('from').value==='bd'?BD:zone)):'Pick a date and time.';
+  const s=$('st').value;
+  if(s){const x=toTime(s,BD)+(+$('d').value*1440+ +$('h').value*60+ +$('m').value)*60000;$('addOut').textContent=both(x)}
+  else $('addOut').textContent='Pick a start time.';
+  const a=$('a').value,b=$('b').value;
+  if(a&&b){const n=Math.abs(Date.parse(b)-Date.parse(a))/864e5;$('btOut').textContent=`${n} days\n${Math.floor(n/7)} weeks and ${n%7} days`}
+  else $('btOut').textContent='Pick two dates.';
+}
+const UNITS={Milliseconds:.001,Seconds:1,Minutes:60,Hours:3600,Days:86400,Weeks:604800,Months:2629800,Years:31557600};
+Object.keys(UNITS).forEach(k=>$('uf').add(new Option(k,k)));
+$('uf').value='Days';
+const num=n=>n.toLocaleString('en-US',{maximumFractionDigits:6});
+const hm=m=>`${Math.floor(m/60)} hours ${m%60} minutes`;
+const mins=v=>{const [h,m]=v.split(':').map(Number);return h*60+m};
+function extra(){
+  const u=$('uv').value, sec=u*UNITS[$('uf').value];
+  $('uOut').textContent=u===''?'Enter an amount.':Object.entries(UNITS).map(([k,v])=>`${k}: ${num(sec/v)}`).join('\n')+'\nA month and a year are averages.';
+  const t=$('tm').value;
+  if(t){const [h,m]=t.split(':');$('tmOut').textContent=`24-hour: ${t}\n12-hour: ${h%12||12}:${m} ${h<12?'AM':'PM'}`}
+  else $('tmOut').textContent='Pick a time.';
+  const d=$('dh').value, a=Math.round(Math.abs(d)*60);
+  $('dhOut').textContent=d===''?'Enter hours, e.g. 2.75':`${d<0?'Minus ':''}${hm(a)}\n${num(d*60)} minutes\n${num(d*3600)} seconds`;
+  const x=$('t1').value, y=$('t2').value;
+  if(x&&y){const n=(mins(y)-mins(x)+1440)%1440;$('duOut').textContent=`${hm(n)}\n${num(n/60)} decimal hours\n${n} minutes${mins(y)<mins(x)?'\nEnds the next day':''}`}
+  else $('duOut').textContent='Pick both times.';
+  const q=$('ux').value, ms=Math.abs(q)<1e11?q*1000:+q;
+  $('uxOut').textContent=q!==''&&Math.abs(ms)<8e15?both(ms):'Enter a valid timestamp.';
+  const z=$('dt').value;
+  $('dtOut').textContent=z?`Seconds: ${toTime(z,BD)/1000}\nMilliseconds: ${toTime(z,BD)}`:'Pick a Bangladesh date and time.';
+  age();
+}
+function age(){
+  const v=$('dob').value, today=toInput(Date.now(),BD).slice(0,10);
+  if(!v||v>today){$('ageOut').textContent='Pick a past date.';return}
+  const [by,bm,bd]=v.split('-').map(Number), [ty,tm,td]=today.split('-').map(Number);
+  const M=(ty-by)*12+tm-bm-(td<Math.min(bd,new Date(Date.UTC(ty,tm,0)).getUTCDate())?1:0);
+  const last=new Date(Date.UTC(by,bm+M,0)).getUTCDate();
+  const days=(Date.parse(today)-Date.UTC(by,bm-1+M,Math.min(bd,last)))/864e5;
+  const all=(Date.parse(today)-Date.parse(v))/864e5;
+  $('ageOut').textContent=`${Math.floor(M/12)} years, ${M%12} months, ${days} days\nTotal: ${num(all)} days\nTotal: ${num(all*24)} hours`;
+}
+function refresh(){
+  $('h12').className=is12?'on':'';$('h24').className=is12?'':'on';$('sec').className=secs?'on':'';
+  tick();calc();extra();
+}
+$('h12').onclick=()=>{is12=true;save('f','12');refresh()};
+$('h24').onclick=()=>{is12=false;save('f','24');refresh()};
+$('sec').onclick=()=>{secs=!secs;save('s',secs?'1':'0');refresh()};
+$('zone').onchange=e=>{zone=e.target.value;save('z',zone);refresh()};
+$('copy').onclick=e=>navigator.clipboard.writeText(both(Date.now())).then(()=>{e.target.textContent='Copied';setTimeout(()=>e.target.textContent='Copy time',1500)});
+$('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+$('now').onclick=()=>{$('st').value=toInput(Date.now(),BD);calc()};
+$('quick').onclick=e=>{if(!e.target.dataset.v)return;const [d,h]=e.target.dataset.v.split(',');$('d').value=d;$('h').value=h;$('m').value=0;calc()};
+['cv','from','st','d','h','m','a','b'].forEach(i=>$(i).oninput=calc);
+['ev','tg'].forEach(i=>{$(i).value=load(i,'');$(i).oninput=()=>{save(i,$(i).value);tick()}});
+
+$('cv').value=$('st').value=toInput(Date.now(),BD);
+$('a').value=toInput(Date.now(),BD).slice(0,10);
+['uv','uf','tm','dh','t1','t2','ux','dt','dob'].forEach(i=>$(i).oninput=extra);
+$('ux').value=Math.floor(Date.now()/1000);
+$('dt').value=toInput(Date.now(),BD);
+refresh();
+setInterval(tick,1000);
+</script>
+</body>
+</html>
